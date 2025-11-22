@@ -1,0 +1,294 @@
+{
+  "songs": [
+    {
+      "id": "song_001",
+      "title": "You Are Yahweh",
+      "artist": "Your Church Worship Team",
+      "language": "English",
+      "duration": "3:45",
+      "file": "songs_library\\song_001.txt",
+      "sections": {
+        "Verse 1": {
+          "start_line": 1,
+          "end_line": 10
+        },
+        "Chorus": {
+          "start_line": 21,
+          "end_line": 24
+        },
+        "Verse 2": {
+          "start_line": 9,
+          "end_line": 22
+        },
+        "Bridge": {
+          "start_line": 17,
+          "end_line": 34
+        }
+      },
+      "lyrics": [
+        "You are Yahweh Alpha and Omega",
+        "From the beginning to the end",
+        "You are the King of Kings",
+        "Lord of all the earth",
+        "You are Yahweh, You are Yahweh",
+        "Alpha and Omega",
+        "You are the King, You are the King",
+        "Forever and ever",
+        "You are the First and the Last",
+        "The Beginning and the End",
+        "You are the Great I Am",
+        "Eternal God, my Friend",
+        "You are Yahweh, You are Yahweh",
+        "Alpha and Omega",
+        "You are the King, You are the King",
+        "Forever and ever",
+        "No one else compares to You",
+        "No other name above You",
+        "You reign in majesty",
+        "For all eternity",
+        "You are Yahweh, You are Yahweh",
+        "Alpha and Omega",
+        "You are the King, You are the King",
+        "Forever and ever"
+      ]
+    },
+    {
+      "id": "song_002",
+      "title": "Great Is Your Mercy",
+      "artist": "Your Church Worship Team",
+      "language": "English",
+      "duration": "4:20",
+      "file": "songs_library\\song_002.txt",
+      "sections": {
+        "Verse 1": {
+          "start_line": 1,
+          "end_line": 10
+        },
+        "Chorus": {
+          "start_line": 21,
+          "end_line": 24
+        },
+        "Verse 2": {
+          "start_line": 9,
+          "end_line": 22
+        },
+        "Bridge": {
+          "start_line": 17,
+          "end_line": 34
+        }
+      },
+      "lyrics": [
+        "Great is Your mercy toward me",
+        "Your loving kindness I see",
+        "From the rising of the sun",
+        "To the going down of the same",
+        "Great is Your mercy, O Lord",
+        "Your faithfulness never ends",
+        "Great is Your mercy, O Lord",
+        "You're my Savior and my Friend",
+        "In the morning I will sing",
+        "Of Your love that never ends",
+        "In the evening I will praise",
+        "Your name for all my days",
+        "Great is Your mercy, O Lord",
+        "Your faithfulness never ends",
+        "Great is Your mercy, O Lord",
+        "You're my Savior and my Friend",
+        "I will lift my voice",
+        "And make a joyful noise",
+        "To the King of Kings",
+        "Who makes my heart sing",
+        "Great is Your mercy, O Lord",
+        "Your faithfulness never ends",
+        "Great is Your mercy, O Lord",
+        "You're my Savior and my Friend"
+      ]
+    },
+    {
+      "id": "song_003",
+      "title": "Amazing Grace",
+      "artist": "Traditional Hymn",
+      "language": "English",
+      "duration": "4:00",
+      "file": "songs_library\\song_003.txt",
+      "sections": {
+        "Verse 1": {
+          "start_line": 1,
+          "end_line": 10
+        },
+        "Verse 2": {
+          "start_line": 5,
+          "end_line": 16
+        },
+        "Chorus": {
+          "start_line": 25,
+          "end_line": 28
+        },
+        "Verse 3": {
+          "start_line": 13,
+          "end_line": 28
+        },
+        "Verse 4": {
+          "start_line": 21,
+          "end_line": 40
+        }
+      },
+      "lyrics": [
+        "Amazing grace, how sweet the sound",
+        "That saved a wretch like me",
+        "I once was lost, but now am found",
+        "Was blind, but now I see",
+        "Twas grace that taught my heart to fear",
+        "And grace my fears relieved",
+        "How precious did that grace appear",
+        "The hour I first believed",
+        "Amazing grace, how sweet the sound",
+        "That saved a wretch like me",
+        "I once was lost, but now am found",
+        "Was blind, but now I see",
+        "Through many dangers, toils and snares",
+        "I have already come",
+        "Tis grace hath brought me safe thus far",
+        "And grace will lead me home",
+        "Amazing grace, how sweet the sound",
+        "That saved a wretch like me",
+        "I once was lost, but now am found",
+        "Was blind, but now I see",
+        "When we've been there ten thousand years",
+        "Bright shining as the sun",
+        "We've no less days to sing God's praise",
+        "Than when we've first begun",
+        "Amazing grace, how sweet the sound",
+        "That saved a wretch like me",
+        "I once was lost, but now am found",
+        "Was blind, but now I see"
+      ]
+    },
+    {
+      "id": "song_004",
+      "title": "How Great Thou Art",
+      "artist": "Traditional Hymn",
+      "language": "English",
+      "duration": "4:30",
+      "file": "songs_library\\song_004.txt",
+      "sections": {
+        "Verse 1": {
+          "start_line": 1,
+          "end_line": 10
+        },
+        "Chorus": {
+          "start_line": 29,
+          "end_line": 32
+        },
+        "Verse 2": {
+          "start_line": 9,
+          "end_line": 22
+        },
+        "Verse 3": {
+          "start_line": 17,
+          "end_line": 34
+        },
+        "Verse 4": {
+          "start_line": 25,
+          "end_line": 46
+        }
+      },
+      "lyrics": [
+        "O Lord my God, when I in awesome wonder",
+        "Consider all the worlds Thy hands have made",
+        "I see the stars, I hear the rolling thunder",
+        "Thy power throughout the universe displayed",
+        "Then sings my soul, my Savior God, to Thee",
+        "How great Thou art, how great Thou art",
+        "Then sings my soul, my Savior God, to Thee",
+        "How great Thou art, how great Thou art",
+        "When through the woods and forest glades I wander",
+        "And hear the birds sing sweetly in the trees",
+        "When I look down from lofty mountain grandeur",
+        "And see the brook and feel the gentle breeze",
+        "Then sings my soul, my Savior God, to Thee",
+        "How great Thou art, how great Thou art",
+        "Then sings my soul, my Savior God, to Thee",
+        "How great Thou art, how great Thou art",
+        "And when I think that God, His Son not sparing",
+        "Sent Him to die, I scarce can take it in",
+        "That on the cross, my burden gladly bearing",
+        "He bled and died to take away my sin",
+        "Then sings my soul, my Savior God, to Thee",
+        "How great Thou art, how great Thou art",
+        "Then sings my soul, my Savior God, to Thee",
+        "How great Thou art, how great Thou art",
+        "When Christ shall come with shout of acclamation",
+        "And take me home, what joy shall fill my heart",
+        "Then I shall bow in humble adoration",
+        "And there proclaim, my God, how great Thou art",
+        "Then sings my soul, my Savior God, to Thee",
+        "How great Thou art, how great Thou art",
+        "Then sings my soul, my Savior God, to Thee",
+        "How great Thou art, how great Thou art"
+      ]
+    },
+    {
+      "id": "song_005",
+      "title": "Bless the Lord",
+      "artist": "Your Church Worship Team",
+      "language": "English",
+      "duration": "3:50",
+      "file": "songs_library\\song_005.txt",
+      "sections": {
+        "Verse 1": {
+          "start_line": 1,
+          "end_line": 10
+        },
+        "Verse 2": {
+          "start_line": 5,
+          "end_line": 16
+        },
+        "Chorus": {
+          "start_line": 25,
+          "end_line": 28
+        },
+        "Verse 3": {
+          "start_line": 13,
+          "end_line": 28
+        },
+        "Bridge": {
+          "start_line": 21,
+          "end_line": 40
+        }
+      },
+      "lyrics": [
+        "Bless the Lord, O my soul",
+        "O my soul, worship His holy name",
+        "Sing like never before, O my soul",
+        "I'll worship Your holy name",
+        "The sun comes up, it's a new day dawning",
+        "It's time to sing Your song again",
+        "Whatever may pass and whatever lies before me",
+        "Let me be singing when the evening comes",
+        "Bless the Lord, O my soul",
+        "O my soul, worship His holy name",
+        "Sing like never before, O my soul",
+        "I'll worship Your holy name",
+        "You're rich in love and You're slow to anger",
+        "Your name is great and Your heart is kind",
+        "For all Your goodness I will keep on singing",
+        "Ten thousand reasons for my heart to find",
+        "Bless the Lord, O my soul",
+        "O my soul, worship His holy name",
+        "Sing like never before, O my soul",
+        "I'll worship Your holy name",
+        "And on that day when my strength is failing",
+        "The end draws near and my time has come",
+        "Still my soul will sing Your praise unending",
+        "Ten thousand years and then forevermore",
+        "Bless the Lord, O my soul",
+        "O my soul, worship His holy name",
+        "Sing like never before, O my soul",
+        "I'll worship Your holy name"
+      ]
+    }
+  ],
+  "last_updated": "2025-11-21T23:08:57.004117",
+  "total_songs": 5
+}

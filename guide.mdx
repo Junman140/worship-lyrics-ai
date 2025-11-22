@@ -1,0 +1,1308 @@
+# Complete Step-by-Step Guide: AI Worship Song Detector App
+## Understanding the Entire System (Offline-First with Online Fallback)
+
+---
+
+## OVERVIEW: What You're Building
+
+You're creating a **smart presentation system** that:
+
+1. **Listens** to people singing in real-time
+2. **Identifies** which song they're singing using AI
+3. **Detects** exactly which verse/chorus/bridge they're on
+4. **Automatically displays** the correct lyrics on screen
+5. **Predicts** what comes next and prepares the presentation
+6. **Works offline** first (using your local song files), then falls back to online if needed
+
+Think of it like a combination of:
+- **Shazam** (song recognition) + **Google Live Transcribe** (speech-to-text) + **ProPresenter** (presentation software)
+
+---
+
+## PART 1: UNDERSTAND THE DATA STRUCTURE
+
+### What Data Do You Need?
+
+Your system needs three types of data:
+
+#### 1A. Audio Input
+- Real-time sound from a microphone or audio mixer
+- This is what people are singing
+- The system will convert this to text
+
+#### 1B. Song Lyrics Library
+- Text files (.txt) containing the lyrics of all your songs
+- One file per song (e.g., `song_001.txt`, `song_002.txt`)
+- Organized in a folder like `songs_library/`
+- Each file contains:
+  - Song title and artist information
+  - Lyrics organized by sections (Verse 1, Chorus, Bridge, etc.)
+  - Clean, structured format
+
+Example of what a song file looks like:
+```
+TITLE: You Are Yahweh
+ARTIST: Your Church Worship Team
+LANGUAGE: English
+DURATION: 3:45
+
+[Verse 1]
+You are Yahweh Alpha and Omega
+From the beginning to the end
+You are the King of Kings
+Lord of all the earth
+
+[Chorus]
+You are Yahweh, You are Yahweh
+Alpha and Omega
+You are the King, You are the King
+Forever and ever
+```
+
+#### 1C. Metadata File
+- A master file (JSON format) that indexes all your songs
+- Contains:
+  - Song ID (unique identifier like "song_001")
+  - Song title and artist
+  - File location
+  - Section information (where each verse/chorus starts and ends)
+- Acts like a "table of contents" for searching
+
+Example:
+```
+Song 001: "You Are Yahweh"
+  - File: songs_library/song_001.txt
+  - Verse 1: lines 6-10
+  - Chorus: lines 12-16
+  - Bridge: lines 30-34
+```
+
+### Why This Structure?
+
+- **Fast lookup**: When you need to find a song, searching text files is quick
+- **Offline ready**: No internet needed; everything is local
+- **Scalable**: Easy to add 1000+ songs
+- **Flexible**: Easy to edit or add new songs
+
+---
+
+## PART 2: HOW SPEECH-TO-TEXT (STT) WORKS
+
+### What is Speech-to-Text?
+
+It's the technology that **listens to audio and converts it to written words**.
+
+### How It Works in Your App
+
+**Step 1: Capture Audio**
+- Microphone picks up singing
+- Audio is recorded in real-time
+- Stored temporarily in memory or as a small audio file
+
+**Step 2: Send to STT Engine**
+- Audio is passed to a speech recognition system
+- System analyzes sound patterns, frequencies, and speech patterns
+- Converts audio to text
+
+**Step 3: Get Transcribed Text**
+- System returns the words it heard
+- Example: Microphone picks up → STT converts to → "You are Yahweh Alpha and Omega"
+
+### What STT Tools Should You Use? (All Free)
+
+**Option 1: Whisper (Recommended - Best for Offline)**
+- Made by OpenAI, completely free
+- Works offline (no internet needed)
+- Handles accents well
+- Can be a bit slower (takes a few seconds to process)
+- Pros: Privacy, reliability, works offline
+- Cons: Requires computer processing power, slight delay
+
+**Option 2: Google Cloud Speech-to-Text (Best for Speed)**
+- Google's system, very fast and accurate
+- Requires internet connection
+- Free tier: 60 minutes of audio per month
+- Pros: Very accurate, handles accents
+- Cons: Needs internet, limited free usage
+
+**Option 3: Azure Speech Services (Microsoft)**
+- Similar to Google, very accurate
+- Free tier available
+- Requires internet connection
+- Pros: Good accuracy, reasonable free tier
+- Cons: Needs internet
+
+### Which Should You Choose?
+
+**Use Whisper if:**
+- You want to work completely offline
+- You don't mind a few seconds delay
+- You have a decent computer (it uses local processing power)
+- Privacy is important
+
+**Use Google/Azure if:**
+- You need fast, real-time results
+- You have reliable internet
+- You want highest accuracy
+- You can accept occasional online dependency
+
+**Recommendation:** Start with Whisper for offline reliability, keep Google/Azure as a backup if needed.
+
+---
+
+## PART 3: HOW LYRIC MATCHING WORKS
+
+### The Matching Challenge
+
+Here's the problem: When someone sings, they might:
+- Drag words ("Yahweeeeeh" instead of "Yahweh")
+- Skip lines
+- Add harmonies or ad-libs
+- Mix languages ("You are Yahweh eh eh")
+- Have an accent that makes words sound different
+- Not enunciate clearly
+
+So you can't just do a simple word-for-word match. You need **fuzzy matching**.
+
+### What is Fuzzy Matching?
+
+Instead of looking for an **exact** match, fuzzy matching looks for the **closest** match.
+
+Example:
+- Heard: "You are Yahweh eh"
+- Library contains: "You are Yahweh Alpha and Omega"
+- Fuzzy match says: "These are similar enough! 92% match"
+
+### How the Matching Algorithm Works
+
+**Step 1: Receive Transcribed Text**
+- STT gives you: "You are Yahweh Alpha and Omega"
+
+**Step 2: Search Your Local Library**
+- Go through all song files
+- Compare the transcribed text to every line in every song
+- Use fuzzy matching to find closest matches
+
+**Step 3: Calculate Confidence Score**
+- Scoring system rates how good each match is (0-100%)
+- 95% = very confident match
+- 75% = decent match but could be wrong
+- 40% = probably not a match
+
+**Step 4: Return Best Match**
+- If confidence is high enough (e.g., >= 75% - configurable threshold), return the match
+- Information returned includes:
+  - Which song it is ("You Are Yahweh")
+  - Which line matched
+  - Which section (Verse 1, Chorus, etc.)
+  - Confidence score
+
+**Step 5: If No Good Match Found Locally**
+- Confidence is too low (< 75% - configurable threshold, default 75%)
+- Switch to **online fallback** (see Part 4)
+
+### Why This Matters
+
+- **Real-time detection**: Updates happen every few seconds as more words are spoken
+- **Accuracy**: Fuzzy matching is forgiving enough to handle natural singing variations
+- **Context-aware**: Knows not just the song, but exactly which part they're on
+
+---
+
+## PART 4: OFFLINE vs. ONLINE FALLBACK
+
+### The Hybrid Approach Strategy
+
+Your system uses a **priority system**:
+
+**Priority 1: Try Offline First**
+- Search your local lyrics library
+- If good match found (confidence >= 75%, configurable) → Done! Use it.
+- Fast, reliable, works without internet
+
+**Priority 2: If Offline Fails → Try Online**
+- Internet connection available?
+- Yes → Query online lyrics databases
+- No → Show "Manual Selection" option
+
+**Priority 3: Manual Override**
+- User can manually select song from playlist if automation fails
+
+### Why Offline First?
+
+**Advantages:**
+- **Speed**: Instant results (no network delay)
+- **Reliability**: Doesn't depend on internet
+- **Privacy**: Your data stays local
+- **Cost**: No API costs
+- **Consistency**: Same behavior every time
+
+### Why Have Online Fallback?
+
+**Scenarios where online helps:**
+- New song not yet in your library
+- Song from a different artist version
+- Typos or variations in your local files
+- Expanding your library automatically
+
+### How Online Fallback Works
+
+**Step 1: Detect Offline Failure**
+- Matching confidence is too low
+- User has internet connection
+
+**Step 2: Query Online Lyrics Database**
+- Send transcribed text to online API (Genius, AZLyrics, etc.)
+- Database searches for matching song
+- Returns song information and lyrics
+
+**Step 3: Cache Locally**
+- Save found lyrics to your local library
+- Next time same song is sung → found offline immediately
+- Your library grows over time
+
+**Step 4: Display Result**
+- Show song with online source notation
+- Continue presentation as normal
+
+### Free Online Services You Can Use
+
+**Genius.com API** (Free tier available)
+- Large lyrics database
+- Requires free API key (easy to get)
+- Get API key: Visit https://genius.com/api-clients, create account, generate API access token
+- API endpoint: `https://api.genius.com/search`
+- Rate limits: Varies by tier, free tier generally sufficient for occasional use
+- Reliable and widely used
+
+**AZLyrics** (Free, no key needed)
+- Simple web scraping alternative
+- No authentication required
+- Slower than APIs but works
+- Note: May have terms of service restrictions, use responsibly
+
+**LyricFind** (Limited free tier)
+- Professional service
+- High accuracy
+- May have usage limits
+- Requires account and API key setup
+
+**Setup Instructions:**
+1. Get your API key from the service provider
+2. Create a `.env` file in your project root
+3. Add: `GENIUS_API_KEY=your_api_key_here`
+4. The backend will automatically load this key when searching online
+
+### Offline-Online Flow Diagram
+
+```
+Song is sung
+    ↓
+STT converts to text
+    ↓
+Try LOCAL matching (offline)
+    ├─ Match found with >= 75% confidence? (configurable)
+    │   ├─ YES → Display result immediately (DONE)
+    │   └─ NO → Continue
+    ↓
+Try ONLINE matching (if internet available)
+    ├─ Internet available?
+    │   ├─ YES → Query online API
+    │   │   ├─ Found? → Cache locally + Display
+    │   │   └─ Not found? → Show manual selection
+    │   └─ NO → Show manual selection
+    ↓
+User manually selects if needed
+    ↓
+Display and continue
+```
+
+---
+
+## PART 5: SYSTEM ARCHITECTURE
+
+### What Components Make Up Your System?
+
+Your app has 3 main parts working together:
+
+#### Component 1: Audio Input Module
+**What it does:** Captures sound from microphone
+
+**How it works:**
+- Listens to Windows audio input
+- Records sound continuously
+- Sends small chunks to STT engine regularly
+- Stores audio temporarily
+
+**Tools needed:**
+- Microphone/mixer hardware
+- Audio input driver (Windows handles this)
+- Python libraries to access mic input:
+  - **sounddevice** (recommended - easier Windows setup)
+  - **PyAudio** (alternative - may require additional dependencies on Windows)
+
+**Why it matters:**
+- Quality of audio input affects accuracy
+- Needs low-latency capture (minimal delay)
+- Should handle both solo singing and group singing
+
+---
+
+#### Component 2: Backend Engine (The AI Brain)
+**What it does:** All the intelligent matching and processing
+
+**Main sub-components:**
+
+**2A. Speech-to-Text Engine**
+- Receives audio from microphone
+- Converts to text using Whisper or Google STT
+- Returns transcribed text with confidence
+
+**2B. Lyric Matching Engine**
+- Receives transcribed text
+- Searches local lyrics library
+- Uses fuzzy matching to find closest song + section
+- Returns song info and confidence score
+
+**2C. Online Fallback Engine**
+- If offline matching fails, queries online APIs
+- Searches Genius, AZLyrics, etc.
+- Caches results locally
+
+**2D. Presentation Logic**
+- Determines what to display next
+- Predicts upcoming sections
+- Manages song queue
+
+**Location:** Runs on your computer (or server if you want network deployment)
+
+**Language:** Python (best choice for AI/ML tasks, lots of free libraries)
+
+**Why Python?**
+- Excellent AI/ML libraries (OpenAI Whisper, fuzzy matching)
+- Easy to integrate with other tools
+- Lots of free resources
+- Good for rapid development
+
+---
+
+#### Component 3: Frontend (User Interface)
+**What it does:** What you see and interact with
+
+**Features:**
+- Start/stop listening button
+- Display current song, section, next section
+- Show confidence percentage
+- Manual song selection
+- **Presentation Mode**: Full-screen display for projector
+- Control panel for operators
+
+**Display modes:**
+- **Control Mode**: Shows detailed information, buttons for manual control
+- **Presentation Mode**: Full-screen, large text, minimal distractions, what audience sees
+
+**Tools needed:**
+- Web-based UI (React, Vue, or Angular)
+- Can be wrapped as Windows app (Electron)
+- Works on any monitor or projector
+
+---
+
+### How These Components Talk to Each Other
+
+**The Communication Flow:**
+
+1. **User clicks "Start Listening"** in UI
+2. **Frontend sends request to Backend**: "Start recording audio"
+3. **Backend records audio** from microphone
+4. **After 2-3 seconds, Backend analyzes audio:**
+   - Runs through STT (audio → text)
+   - Runs through Lyric Matcher (text → song match)
+   - Returns results to Frontend
+5. **Frontend receives results** and displays them
+6. **User sees:**
+   - Current song name
+   - Current section (Verse 1, Chorus, etc.)
+   - Next section prediction
+   - Confidence percentage
+7. **Backend automatically predicts** what comes next
+8. **Presentation updates** to prepare for next slide
+
+**In a Diagram:**
+```
+Microphone
+    ↓
+Audio Input Module
+    ↓
+Backend Engine
+├─ STT (audio → text)
+├─ Lyric Matcher (text → song)
+├─ Online Fallback (if needed)
+└─ Prediction Logic
+    ↓
+Frontend UI
+├─ Control Panel (for operators)
+└─ Presentation Mode (for audience)
+```
+
+---
+
+## PART 6: DATA FLOW - STEP BY STEP EXAMPLE
+
+Let's walk through a complete example:
+
+### Scenario: Church worship service
+
+**Timeline:**
+
+**Time 0:00 seconds**
+- Worship leader starts singing
+- Microphone captures audio
+- System starts listening
+
+**Time 2:00 seconds**
+- 2 seconds of audio collected
+- Audio sent to Whisper STT engine
+- Whisper returns: "You are Yahweh Alpha and Omega"
+
+**Time 2:10 seconds**
+- Lyric Matcher receives: "You are Yahweh Alpha and Omega"
+- Searches local library (1000 songs)
+- Finds exact match in song_001.txt
+- Determines this is: **Song: "You Are Yahweh", Section: Verse 1, Line 2**
+- Confidence: 98%
+- Result sent to Frontend
+
+**Time 2:15 seconds**
+- Frontend receives data
+- Updates display:
+  - Song Title: "You Are Yahweh"
+  - Current Section: "Verse 1"
+  - Current Line: "You are Yahweh Alpha and Omega"
+  - Next Section: "Verse 1 (Line 3)" or could jump to Chorus
+  - Confidence: 98%
+  - Suggested next action: "Prepare to show Verse 1 (Line 3)"
+
+**Time 2:20 seconds**
+- Presentation slides update to show Verse 1
+- On projector, audience sees song lyrics appear
+
+**Time 3:45 seconds**
+- Worship leader finishes first verse
+- Starts singing chorus
+- System detects: "You are Yahweh, You are Yahweh"
+- Matches to: **Section: Chorus, Line 1**
+- Presentation updates automatically
+
+**Time 4:30 seconds**
+- Chorus finishes
+- Leader repeats chorus (worship style)
+- System recognizes: **Section: Chorus, Line 5** (repeating lines)
+- Predicts: "Likely to go to Bridge next or repeat again"
+- Keeps display ready
+
+---
+
+## PART 7: WHAT YOU NEED TO INSTALL
+
+### Free Software & Tools Required
+
+**Step 1: Install Python**
+- Download from python.org
+- Choose version 3.10 or newer
+- During installation, check "Add Python to PATH"
+- Verify installation: open Command Prompt, type `python --version`
+
+**Why Python?**
+- Best for AI/ML work
+- Has all the libraries you need (Whisper, fuzzy matching, etc.)
+- Free and open-source
+
+**Step 2: Install Code Editor**
+- Download Visual Studio Code (free)
+- or use PyCharm Community Edition (free)
+- This is where you'll write code
+
+**Step 3: Install Node.js & npm**
+- Download from nodejs.org (LTS version)
+- Needed for building the UI (React)
+- npm is a package manager (comes with Node.js)
+
+**Step 4: Install Git**
+- Download from git-scm.com
+- Used for version control and managing code
+- Optional but recommended
+
+### Libraries You'll Need (All Free)
+
+These are code libraries that do specific tasks:
+
+**For Speech-to-Text:**
+- **openai-whisper** (by OpenAI) - Converts audio to text, completely free, works offline
+- **torch** (PyTorch) - Required dependency for Whisper
+
+**For Audio Capture:**
+- **sounddevice** - Easy-to-use library for audio input/output (recommended)
+- **numpy** - Required by sounddevice for audio data handling
+
+**For Fuzzy Matching:**
+- **rapidfuzz** - Fast and accurate text similarity matching library
+
+**For Backend Server:**
+- **Flask** - Lightweight web framework for creating API endpoints
+- **Flask-CORS** - Enable Cross-Origin Resource Sharing for React frontend
+
+**For Frontend:**
+- **React** - Modern framework for building user interfaces
+- **React Router** - For navigation between Control Panel and Presentation Mode
+- **Axios** - For making HTTP requests to the backend API
+
+**For General Tasks:**
+- **requests** - Makes HTTP calls to online APIs (Genius, etc.)
+- **python-dotenv** - For managing environment variables and configuration
+
+**Installation:**
+All Python libraries are installed using `pip`:
+```bash
+pip install openai-whisper torch sounddevice numpy rapidfuzz flask flask-cors requests python-dotenv pydub
+```
+
+Frontend dependencies are installed using `npm`:
+```bash
+npm install react react-router-dom axios
+```
+
+---
+
+## PART 8: FILE STRUCTURE - HOW TO ORGANIZE FILES
+
+### Folder Organization
+
+```
+MyWorshipApp/
+│
+├── backend/                    [Backend engine - the AI brain]
+│   ├── stt_engine.py          [Speech-to-text processing]
+│   ├── lyric_matcher.py        [Matching text to songs]
+│   ├── online_fallback.py      [Online lyrics API integration]
+│   ├── app.py                  [Main Flask server]
+│   └── requirements.txt        [List of needed Python libraries]
+│
+├── frontend/                   [Frontend UI - what users see]
+│   ├── src/
+│   │   ├── App.js              [Main React component]
+│   │   ├── App.css             [Styling]
+│   │   └── index.js
+│   ├── public/
+│   └── package.json
+│
+├── config/                     [Configuration files]
+│   └── songs_metadata.json     [Index of all songs]
+│
+├── songs_library/              [Your actual song lyrics files]
+│   ├── song_001.txt            [Song 1 lyrics]
+│   ├── song_002.txt            [Song 2 lyrics]
+│   ├── song_003.txt
+│   └── ... (1000+ songs)
+│
+└── README.md                   [Documentation]
+```
+
+### What Each Folder Does
+
+**backend/**
+- Contains all the intelligent logic
+- Handles audio input, speech recognition, lyrics matching
+- Runs on your computer or server
+- Written in Python
+
+**frontend/**
+- The user interface you interact with
+- Start/stop buttons, displays results
+- Built with React (web-based)
+- Can be wrapped as a Windows app using Electron
+
+**config/**
+- Configuration and metadata
+- Master index of all your songs
+- Settings for the app behavior
+
+**songs_library/**
+- All your song lyrics files
+- One .txt file per song
+- Organized and easily searchable
+
+---
+
+## PART 9: HOW TO PREPARE YOUR SONG LIBRARY
+
+### Gathering Your Songs
+
+**Step 1: Collect Song Titles**
+- List all songs your church sings regularly
+- Start with your top 100-200 songs
+- You can expand to 1000+ later
+
+**Step 2: Get Lyrics**
+- Download lyrics from:
+  - Genius.com (free, search their site)
+  - AZLyrics.com (free)
+  - Your church's original lyrics
+  - Copy/paste into text files
+
+**Step 3: Format Each Song**
+- Create one `.txt` file per song
+- Name: `song_001.txt`, `song_002.txt`, etc.
+- Format structure:
+  ```
+  TITLE: Song Name
+  ARTIST: Artist/Church Name
+  LANGUAGE: English (or Yoruba, Igbo, etc.)
+  DURATION: 3:45
+  
+  [Verse 1]
+  Lyrics here
+  
+  [Chorus]
+  Lyrics here
+  
+  [Bridge]
+  Lyrics here
+  ```
+
+**Step 4: Create Metadata File**
+- One master file called `songs_metadata.json`
+- Contains:
+  - Song ID (song_001, song_002, etc.)
+  - Song title and artist
+  - File path
+  - Section information (where verses/choruses are)
+
+**Example metadata entry:**
+```
+{
+  "id": "song_001",
+  "title": "You Are Yahweh",
+  "artist": "Your Church",
+  "file": "songs_library/song_001.txt",
+  "sections": {
+    "Verse 1": {"start_line": 6, "end_line": 10},
+    "Chorus": {"start_line": 12, "end_line": 16},
+    "Bridge": {"start_line": 30, "end_line": 34}
+  }
+}
+```
+
+**Why This Format?**
+- Easy to search by song title or artist
+- Sections help predict what comes next
+- Structured data makes matching faster
+- Can handle multiple languages
+
+---
+
+## PART 10: UNDERSTANDING THE MATCHING PROCESS
+
+### Example: How a Song Gets Matched
+
+**Scenario:**
+Worship leader sings: "You are Yahweh eh eh"
+
+**Step 1: Audio Captured**
+- Microphone records the singing
+
+**Step 2: STT Processing**
+- Whisper listens to audio
+- Identifies words and patterns
+- Returns text: "You are Yahweh eh eh"
+- Confidence: 95% (pretty sure it heard correctly)
+
+**Step 3: Lyric Matching Begins**
+- Matcher searches all song lyrics
+- Compares "You are Yahweh eh eh" against every line in every song
+
+**Step 4: Fuzzy Matching Scoring**
+For each comparison, system scores similarity:
+
+```
+Line in library: "You are Yahweh Alpha and Omega"
+Heard: "You are Yahweh eh eh"
+
+Comparison:
+- First 3 words match exactly: "You are Yahweh"
+- Rest is different but related
+- Overall similarity: 82%
+
+Line in library: "You are the King of Kings"
+Heard: "You are Yahweh eh eh"
+
+Comparison:
+- First 2 words match: "You are"
+- Rest is completely different
+- Overall similarity: 35%
+```
+
+**Step 5: Find Best Match**
+- Best match: 82% (to "You are Yahweh Alpha and Omega")
+- Is it confident enough? Threshold is 75%
+- Yes! 82% > 75%, so it's a match
+
+**Step 6: Identify Section**
+- Found matching line is in "Verse 1" section
+- Line number: 6
+- Section: "Verse 1"
+
+**Step 7: Return Results**
+```
+{
+  "song_id": "song_001",
+  "title": "You Are Yahweh",
+  "matched_line": "You are Yahweh Alpha and Omega",
+  "section": "Verse 1",
+  "confidence": 82
+}
+```
+
+**Step 8: Predict Next**
+- Song structure says after this line comes the next line
+- Or after this verse could be chorus
+- System prepares slide for next section
+
+**Step 9: Display Update**
+Frontend shows:
+```
+Song: You Are Yahweh
+Current: Verse 1
+Next: Verse 1 (Line 2) or Chorus
+Confidence: 82%
+```
+
+### Why Fuzzy Matching Matters
+
+Without fuzzy matching, system would need **exact** words:
+- Sung: "You are Yahweh eh eh"
+- Library: "You are Yahweh Alpha and Omega"
+- Result: NO MATCH (words don't match exactly)
+
+With fuzzy matching:
+- Recognizes similar patterns
+- Handles variations in singing
+- Tolerates accents and ad-libs
+- Still accurate and reliable
+
+---
+
+## PART 11: ONLINE FALLBACK PROCESS
+
+### When Does Online Fallback Trigger?
+
+**Scenario 1: New Song**
+- Worship leader sings a song not in your library
+- System searches locally → No match (0% confidence)
+- Triggers online fallback
+
+**Scenario 2: Low Confidence Offline**
+- Match found locally but only 45% confident
+- Below your threshold (75%)
+- Tries online for better match
+
+**Scenario 3: Song Variation**
+- Different artist version of same song
+- Words slightly different
+- Offline match not confident enough
+- Online search finds the specific version
+
+### Step-by-Step Online Fallback
+
+**Step 1: Detect Offline Failure**
+- Lyric matcher confidence < 75%
+- Check if internet is available
+- If yes, proceed; if no, ask user to manually select
+
+**Step 2: Query Online API**
+- Send transcribed text to Genius API (or other service)
+- API searches its massive lyrics database
+- Returns matching songs with lyrics
+
+**Step 3: Select Best Online Match**
+- Multiple results might come back
+- System picks the highest-rated/most-popular version
+- Returns song info and full lyrics
+
+**Step 4: Cache Locally**
+- Add new song to local library
+- Create new .txt file
+- Update songs_metadata.json
+- Next time song is sung, it's found offline (faster)
+
+**Example:**
+```
+Time 1: "Amazing Grace" sung
+  → Offline search: not in library yet
+  → Online search: found on Genius
+  → Added to local library
+  → Song cached with ID: song_247
+
+Time 2: "Amazing Grace" sung again
+  → Offline search: found immediately!
+  → Confidence: 98%
+  → Online search: not needed
+```
+
+### Benefits of This Hybrid Approach
+
+**Speed:** Most common songs (90%+) found offline instantly
+**Reliability:** Works without internet for known songs
+**Growth:** Library expands automatically over time
+**Cost:** No API costs for common songs; online only when needed
+**User Experience:** Seamless to the operator
+
+---
+
+## PART 12: PRESENTATION SYSTEM
+
+### What Presentation Modes Do You Need?
+
+#### Mode 1: Control Panel (For Operators)
+**Who uses it:** Worship leader, tech operator
+
+**Shows:**
+- Current song detected
+- Current section highlighted
+- Next section predicted
+- Confidence percentage bar
+- Manual buttons to override/skip
+- Status information
+
+**Features:**
+- Start/Stop listening button
+- Manual song selection dropdown
+- Skip to next section button
+- Confidence display
+- Real-time updating (refreshes every second)
+
+**Layout:**
+- Clean, organized
+- Easy to read at a glance
+- Keyboard shortcuts for quick control
+- Options to disable auto-advance if needed
+
+#### Mode 2: Presentation Display (For Audience)
+**Who sees it:** Everyone on the projector/screen
+
+**Shows:**
+- Large song title at top
+- Current section name (Verse, Chorus, etc.)
+- Current lyrics/stanza
+- Highlighted line being sung
+- Maybe next section preview
+- Minimal buttons/controls (hidden)
+
+**Features:**
+- Full-screen display
+- Large, readable fonts
+- Clean aesthetic (not distracting)
+- Smooth transitions between sections
+- Optional background images/colors
+- Optional music timers
+
+**Layout:**
+- Center-focused
+- Dark background with light text (easier on eyes)
+- No system taskbar or notifications showing
+- Professional appearance
+- Can be extended to multiple monitors/projectors
+
+### How Presentation Flow Works
+
+**Before Service:**
+1. Operator loads the app
+2. Selects "Presentation Mode"
+3. Extends display to projector
+4. App is ready to listen
+
+**During Service:**
+1. Worship leader starts singing
+2. Operator clicks "Start Listening"
+3. System identifies song and section
+4. Presentation automatically updates with correct lyrics
+5. Operator can manually override if needed
+6. Audience sees lyrics on screen
+
+**Transition Between Songs:**
+1. Current song ends
+2. System detects new song
+3. Presentation smoothly transitions
+4. New lyrics appear on screen
+5. No manual intervention needed
+
+### Technical Implementation
+
+**Frontend Technology:**
+- React (web framework)
+- CSS for styling and layout
+- Electron wrapper (makes it a Windows app instead of just a website)
+
+**Two Windows:**
+- Control window (for operator)
+- Presentation window (for projector)
+- Can run on same or different computers
+- Communicate via backend server
+
+**Responsive Design:**
+- Adjusts to any screen resolution
+- Works on 1080p, 4K, projectors, etc.
+- Mobile-friendly optional
+- Keyboard and mouse control
+
+---
+
+## PART 13: WORKFLOW - HOW IT ALL COMES TOGETHER
+
+### Complete User Journey
+
+**Stage 1: Setup (Before Service)**
+```
+1. Start backend server (Python Flask app)
+2. Start frontend app (React/Electron)
+3. Song library loaded automatically
+4. System ready to listen
+5. Operator puts app in Presentation Mode
+6. Projector displays app window
+```
+
+**Stage 2: Service Begins (Song 1)**
+```
+1. Worship leader starts singing
+2. Operator clicks "Start Listening"
+3. Microphone captures audio
+4. STT converts to text in 2-3 seconds
+5. Lyric matcher finds song in local library
+6. Confidence: 98% (high confidence)
+7. Results: Song = "You Are Yahweh", Section = "Verse 1"
+8. Display updates with correct lyrics
+9. Audience sees song on projector
+```
+
+**Stage 3: During Song (Song 1 Continues)**
+```
+1. Worship leader continues singing next lines
+2. System continues listening (user doesn't stop)
+3. Every 2-3 seconds, new audio analyzed
+4. Section updates as worship leader progresses
+5. Presentation automatically changes verses/chorus
+6. AI predicts next likely section
+7. Everything feels seamless to audience
+```
+
+**Stage 4: Song Transition (Song 1 → Song 2)**
+```
+1. Song 1 ends
+2. Worship leader pauses
+3. System detects pause (no singing)
+4. Leader starts singing Song 2
+5. System identifies new song: "Great Is Your Mercy"
+6. Presentation changes to new song lyrics
+7. Audience sees smooth transition
+8. No manual switching needed
+```
+
+**Stage 5: Unknown Song**
+```
+1. Worship leader sings new/rare song
+2. System searches locally → no match (40% confidence)
+3. Threshold is 75%, so triggers fallback
+4. Online search finds song on Genius
+5. Lyrics retrieved and cached
+6. Song displayed on screen
+7. Song added to library for future
+```
+
+**Stage 6: Service Ends**
+```
+1. System stops listening
+2. Operator closes app
+3. All data saved
+4. New songs added to library
+5. Ready for next service
+```
+
+---
+
+## PART 14: POTENTIAL CHALLENGES & SOLUTIONS
+
+### Challenge 1: Background Music/Noise
+**Problem:**
+- Live band playing while people sing
+- Makes STT less accurate
+- System might get confused
+
+**Solutions:**
+- Use microphone positioned close to singer
+- Use noise-canceling filters
+- Lower sensitivity to background sounds
+- Focus on main vocal channel from mixer
+- Manual override if needed
+
+### Challenge 2: Multiple Singers at Once
+**Problem:**
+- Choir singing together
+- STT captures mixed voices
+- Harder to match exact lyrics
+
+**Solutions:**
+- Use multiple microphones (one per section)
+- Average the results
+- Use voice separation AI (if available)
+- Manual selection for group singing
+- Train system on group-singing patterns
+
+### Challenge 3: Song Variations (Different Languages/Keys)
+**Problem:**
+- Same song in English and Yoruba
+- Song transposed to different key (sounds different)
+- Acoustic vs. produced versions
+
+**Solutions:**
+- Create separate entries for each version
+- Tag language/version in metadata
+- Manual selection if unsure
+- User training/feedback over time
+
+### Challenge 4: Latency (Delay)
+**Problem:**
+- STT takes 2-3 seconds to process
+- Display updates aren't real-time
+- Feels laggy
+
+**Solutions:**
+- Use faster STT (Google Cloud) instead of Whisper
+- Stream audio chunks (process while still singing)
+- Cache recent results
+- Show predictive next section while current processes
+- Operator can manually trigger if too slow
+
+### Challenge 5: Accuracy in Accented Singing
+**Problem:**
+- Nigerian accents, Yoruba phrases mixed in
+- STT not trained on local languages
+- Words sound different than expected
+
+**Solutions:**
+- Use Whisper (handles accents better than many)
+- Train or fine-tune STT on local accent samples (advanced)
+- Adjust fuzzy matching sensitivity for accent variations
+- Use manual selection for songs with heavy accent influence
+
+---
+
+## PART 15: ERROR HANDLING & EDGE CASES
+
+### Common Errors and How to Handle Them
+
+**Error 1: Audio Device Not Found**
+- **Problem:** No microphone detected or accessible
+- **Solution:** 
+  - Check microphone is connected
+  - Verify audio permissions in Windows settings
+  - Try different audio device index in configuration
+  - Manual song selection as fallback
+
+**Error 2: STT Processing Failure**
+- **Problem:** Whisper fails to transcribe audio
+- **Solution:**
+  - Check audio quality (too quiet, too noisy)
+  - Verify Whisper model is downloaded correctly
+  - Try shorter audio chunks
+  - Fall back to manual selection
+
+**Error 3: Song File Not Found**
+- **Problem:** Metadata references song file that doesn't exist
+- **Solution:**
+  - Rebuild metadata using song_parser.py
+  - Check file paths in songs_metadata.json
+  - Verify songs_library directory structure
+
+**Error 4: Low Memory/Processing Power**
+- **Problem:** System slow or crashes during STT processing
+- **Solution:**
+  - Use smaller Whisper model (e.g., `base` instead of `large`)
+  - Process shorter audio chunks
+  - Close other applications
+  - Consider using cloud STT (Google/Azure) instead
+
+**Error 5: Online API Rate Limit Exceeded**
+- **Problem:** Too many online fallback requests
+- **Solution:**
+  - Cache more songs locally
+  - Increase offline confidence threshold
+  - Use multiple API keys (rotate)
+  - Implement request rate limiting
+
+**Error 6: Network Connection Issues**
+- **Problem:** Online fallback fails due to no internet
+- **Solution:**
+  - System automatically falls back to manual selection
+  - Works offline-first, so most songs still function
+  - Cache more songs for offline use
+
+### Best Practices for Error Handling
+
+1. **Graceful Degradation:** Always provide manual override option
+2. **User Feedback:** Show clear error messages and status indicators
+3. **Logging:** Keep logs for debugging issues
+4. **Validation:** Check inputs before processing (file formats, API keys, etc.)
+5. **Fallbacks:** Multiple fallback strategies (offline → online → manual)
+
+---
+
+## PART 16: CONFIGURATION & SETUP
+
+### Environment Variables (.env file)
+
+Create a `.env` file in your project root with:
+
+```env
+# STT Configuration
+STT_ENGINE=whisper
+WHISPER_MODEL=base
+CONFIDENCE_THRESHOLD=75
+
+# Online Fallback
+GENIUS_API_KEY=your_genius_api_key_here
+ENABLE_ONLINE_FALLBACK=true
+
+# Audio Configuration
+AUDIO_DEVICE_INDEX=0
+SAMPLE_RATE=16000
+CHUNK_DURATION_SECONDS=3
+
+# Flask Server
+FLASK_HOST=127.0.0.1
+FLASK_PORT=5000
+FLASK_DEBUG=false
+
+# Paths
+SONGS_LIBRARY_PATH=songs_library
+METADATA_PATH=config/songs_metadata.json
+```
+
+### Configuration Files
+
+**config/config.json** (Optional)
+```json
+{
+  "stt": {
+    "engine": "whisper",
+    "model": "base",
+    "confidence_threshold": 75
+  },
+  "audio": {
+    "device_index": 0,
+    "sample_rate": 16000,
+    "chunk_duration": 3
+  },
+  "matching": {
+    "fuzzy_threshold": 75,
+    "max_results": 5
+  }
+}
+```
+
+---
+
+## PART 17: REACT-FLASK INTEGRATION SETUP
+
+### Backend CORS Configuration
+
+The Flask backend must allow requests from the React frontend:
+
+```python
+from flask_cors import CORS
+
+app = Flask(__name__)
+CORS(app)  # Enable CORS for React frontend
+```
+
+### Frontend API Client Setup
+
+The React frontend connects to the Flask backend:
+
+```javascript
+// In your React app
+const API_BASE_URL = 'http://localhost:5000/api';
+
+// Example API call
+const response = await fetch(`${API_BASE_URL}/current-song`);
+const data = await response.json();
+```
+
+### Running Both Servers
+
+**Terminal 1 - Backend:**
+```bash
+cd backend
+python app.py
+```
+Server runs on http://localhost:5000
+
+**Terminal 2 - Frontend:**
+```bash
+cd frontend
+npm start
+```
+Frontend runs on http://localhost:3000
+
+The React app will proxy API requests to the Flask backend.
+
+---
+
+## PART 18: DEPLOYMENT OPTIONS
+
+### Option 1: Local Development
+- Backend and frontend run on same machine
+- Good for testing and development
+- Use localhost for both
+
+### Option 2: Network Deployment
+- Backend runs on a server
+- Frontend connects over network
+- Update API_BASE_URL in frontend config
+- Use actual IP address or domain name
+
+### Option 3: Windows App (Electron)
+- Wrap React app in Electron
+- Package as .exe installer
+- Can bundle everything together
+- Single executable for end users
+
+### Option 4: Docker Deployment
+- Containerize backend and frontend
+- Easy deployment to any server
+- Consistent environment
+
+---
+
+## CONCLUSION
+
+This system provides a complete offline-first solution for automatically detecting and displaying worship song lyrics in real-time. Key features:
+
+- **Offline-First:** Works without internet for most songs
+- **Intelligent Matching:** Fuzzy matching handles natural singing variations
+- **Auto-Discovery:** Online fallback expands library automatically
+- **Professional Presentation:** Two-mode display for operators and audience
+- **Error Resilient:** Multiple fallback strategies ensure reliability
+
+Start with the core offline functionality, then add online features and enhancements as needed.
+
+### Next Steps
+
+1. Set up project structure
+2. Install dependencies
+3. Create sample song library
+4. Test audio capture and STT
+5. Test lyric matching
+6. Build frontend interface
+7. Integrate all components
+8. Test end-to-end
+9. Deploy and use!

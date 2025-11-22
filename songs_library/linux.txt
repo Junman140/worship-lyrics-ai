@@ -1,0 +1,2 @@
+desktop$ rm - r one three
+desktop$ ps 

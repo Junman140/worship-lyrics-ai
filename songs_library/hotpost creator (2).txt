@@ -1,0 +1,3 @@
+netsh wlan set hostednetwork mode=allow sssid=name of network key=password
+
+netsh wlan start hostednetwork

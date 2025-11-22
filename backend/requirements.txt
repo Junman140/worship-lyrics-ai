@@ -1,0 +1,40 @@
+# Flask web framework
+Flask>=3.0.0
+Flask-CORS>=4.0.0
+
+# Speech-to-Text Options
+
+# Whisper (offline option - requires Python 3.10-3.13)
+# IMPORTANT: Whisper requires Python 3.10-3.13. Will NOT work with Python 3.14+.
+# If you have Python 3.14+, use Google Cloud Speech-to-Text instead.
+# Uncomment these lines if you have Python 3.10-3.13:
+# openai-whisper
+# torch
+# torchaudio
+
+# Google Cloud Speech-to-Text (online option - works with all Python versions)
+google-cloud-speech>=2.19.0
+
+# Google Cloud Speech-to-Text (online option - works with all Python versions)
+google-cloud-speech>=2.19.0
+
+# Audio capture and processing
+sounddevice>=0.4.6
+numpy
+pydub>=0.25.1
+
+# Document parsing (for .docx and .doc files)
+python-docx>=1.1.0
+
+# Fuzzy matching
+rapidfuzz>=3.5.2
+
+# HTTP requests for online fallback
+requests>=2.31.0
+
+# Configuration
+python-dotenv>=1.0.0
+
+# Additional utilities
+Werkzeug>=3.0.1
+
