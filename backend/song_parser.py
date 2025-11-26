@@ -95,6 +95,45 @@ class SongParser:
                     metadata['lyrics'].append(line)
                     lyric_lines.append(line)
             
+            # If title not found in metadata, try to extract from first line or filename
+            if not metadata['title']:
+                # Try first non-empty line as title if it looks like a title
+                first_lines = [l.strip() for l in lines[:5] if l.strip() and not l.strip().startswith('[')]
+                if first_lines:
+                    first_line = first_lines[0]
+                    # If first line is short and doesn't look like lyrics, use it as title
+                    if len(first_line) < 100 and ' - ' in first_line:
+                        # Format: "Song Title - Artist"
+                        parts = first_line.split(' - ', 1)
+                        metadata['title'] = parts[0].strip()
+                        if len(parts) > 1:
+                            metadata['artist'] = parts[1].strip()
+                        # Remove this line from lyrics
+                        if metadata['lyrics'] and metadata['lyrics'][0] == first_line:
+                            metadata['lyrics'] = metadata['lyrics'][1:]
+                    elif len(first_line) < 60 and not any(keyword in first_line.lower() for keyword in ['verse', 'chorus', 'bridge', 'intro']):
+                        # Short line that's not a section header - likely a title
+                        metadata['title'] = first_line
+                        # Remove from lyrics if present
+                        if metadata['lyrics'] and metadata['lyrics'][0] == first_line:
+                            metadata['lyrics'] = metadata['lyrics'][1:]
+            
+            # If still no title, extract from filename
+            if not metadata['title']:
+                filename = file_path.stem
+                # Remove "(2)" patterns
+                filename = re.sub(r'\s*\(2\)\s*', '', filename)
+                # Remove common suffixes
+                filename = re.sub(r'\s*-\s*(lyrics|Lyrics|LYRICS)', '', filename, flags=re.IGNORECASE)
+                filename = re.sub(r'\s*by\s+.*$', '', filename, flags=re.IGNORECASE)
+                filename = filename.strip()
+                
+                if filename:
+                    metadata['title'] = filename
+                else:
+                    # Still no title - skip this file
+                    return None
+            
             # Save last section
             if current_section and lyric_lines:
                 metadata['sections'][current_section] = {
@@ -102,7 +141,7 @@ class SongParser:
                     'end_line': len(metadata['lyrics'])
                 }
             
-            return metadata if metadata['title'] else None
+            return metadata
             
         except Exception as e:
             print(f"Error parsing {file_path}: {e}")
@@ -156,11 +195,31 @@ class SongParser:
             return None
     
     def get_all_song_files(self) -> List[Path]:
-        """Get all song files from library (.txt, .docx)."""
+        """Get all song files from library (.txt, .docx), skipping duplicates."""
         txt_files = list(self.library_path.glob('*.txt'))
         docx_files = list(self.library_path.glob('*.docx')) if DOCX_AVAILABLE else []
         # Skip .doc files for now (older format, harder to parse)
-        return sorted(txt_files + docx_files)
+        all_files = sorted(txt_files + docx_files)
+        
+        # Filter out duplicate files (files with "(2)" or similar in name)
+        # Prefer files without "(2)" suffix
+        filtered_files = []
+        seen_names = set()
+        
+        for file_path in all_files:
+            # Skip files with "(2)" or similar patterns
+            if re.search(r'\s*\(2\)\s*', file_path.stem):
+                continue
+            
+            # Get base name (without extension)
+            base_name = file_path.stem.lower()
+            
+            # Skip if we've seen this base name before (case-insensitive)
+            if base_name not in seen_names:
+                filtered_files.append(file_path)
+                seen_names.add(base_name)
+        
+        return filtered_files
     
     def build_metadata(self) -> Dict:
         """Build metadata index from all song files."""

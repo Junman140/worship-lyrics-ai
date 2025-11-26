@@ -60,3 +60,7 @@ backend/__pycache__/
 backend/*.pyc
 backend/.pytest_cache/
 
+# Noise reduction temporary files
+backend/temp_uploads/
+backend/temp_outputs/
+

@@ -36,6 +36,44 @@ export const apiService = {
 
   // Audio devices
   getAudioDevices: () => api.get('/audio-devices'),
+
+  // Noise reduction
+  uploadAudioForNoiseReduction: (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post('/noise-reduction/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
+  
+  processNoiseReduction: (jobId, aggressive = false, format = 'wav') => 
+    api.post('/noise-reduction/process', {
+      job_id: jobId,
+      aggressive: aggressive,
+      format: format,
+    }),
+  
+  getNoiseReductionStatus: (jobId) => 
+    api.get(`/noise-reduction/status/${jobId}`),
+  
+  downloadProcessedAudio: (jobId) => 
+    api.get(`/noise-reduction/download/${jobId}`, {
+      responseType: 'blob',
+    }),
+
+  // Slide management
+  getSongSlides: (songId, linesPerSlide = 2) =>
+    api.get(`/song-slides/${songId}`, { params: { lines_per_slide: linesPerSlide } }),
+  
+  getCurrentSlides: () => api.get('/slides/current'),
+  
+  setPreviewSlide: (slideId) => api.post(`/slides/preview/${slideId}`),
+  
+  presentSlide: (slideId) => api.post(`/slides/present/${slideId}`),
+  
+  removePresentedSlide: () => api.post('/slides/remove'),
 };
 
 export default apiService;

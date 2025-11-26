@@ -1,0 +1,93 @@
+/* Output Display - Full Screen Presentation Output */
+.output-display {
+  width: 100vw;
+  height: 100vh;
+  background: #000000;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.output-display-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  box-sizing: border-box;
+}
+
+.output-slide-header {
+  text-align: center;
+  margin-bottom: 30px;
+  flex-shrink: 0;
+}
+
+.output-slide-artist {
+  font-size: clamp(18px, 2.5vw, 32px);
+  color: #a0a0a0;
+  margin-bottom: 10px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.output-slide-section {
+  font-size: clamp(14px, 1.8vw, 22px);
+  color: #27ae60;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.output-slide-lyrics {
+  text-align: center;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  max-width: 90%;
+}
+
+.output-lyric-line {
+  font-size: clamp(32px, 6vw, 96px);
+  line-height: 1.4;
+  margin: 0;
+  padding: 5px 0;
+  color: #ffffff;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  white-space: normal;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  max-width: 100%;
+  width: 100%;
+  text-align: center;
+  font-weight: 500;
+}
+
+.output-empty-state {
+  text-align: center;
+  color: #666666;
+}
+
+.output-empty-message {
+  font-size: clamp(32px, 5vw, 64px);
+  margin-bottom: 20px;
+  color: #444444;
+}
+
+.output-empty-submessage {
+  font-size: clamp(18px, 2.5vw, 32px);
+  color: #555555;
+}
+
