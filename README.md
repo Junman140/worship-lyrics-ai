@@ -14,7 +14,7 @@ An intelligent offline-first system that automatically detects worship songs in 
 
 ## Architecture
 
-- **Backend**: Python Flask API with Whisper STT, RapidFuzz matching, and Genius API integration
+- **Backend**: Python Flask API with Whisper STT, RapidFuzz matching,  
 - **Frontend**: React web application with dual-mode display
 - **Offline-First**: Local song library with automatic online expansion
 
@@ -27,14 +27,7 @@ An intelligent offline-first system that automatically detects worship songs in 
 - Microphone or audio input device
 
 ### Installation
-
-1. **Clone the repository**
-```bash
-git clone <repository-url>
-cd worship-lyrics-ai
-```
-
-2. **Set up backend**
+1. **Set up backend**
 ```bash
 cd backend
 python -m venv venv
@@ -42,20 +35,20 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-3. **Set up frontend**
+2. **Set up frontend**
 ```bash
 cd ../frontend
 pnpm install
 ```
 
-4. **Create `.env` file** (copy from `.env.example`)
+3. **Create `.env` file** (copy from `.env.example`)
 ```bash
 cd ..
 cp .env.example .env
-# Edit .env and add your Genius API key (optional)
+# Edit .env  
 ```
 
-5. **Generate metadata from song library**
+4. **Generate metadata from song library**
 ```bash
 cd backend
 python song_parser.py
@@ -65,15 +58,14 @@ python song_parser.py
 
 **Terminal 1 - Backend:**
 ```bash
-cd backend
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-python app.py
+cd backend; .\venv\Scripts\python.exe app.py
+
 ```
 
 **Terminal 2 - Frontend:**
 ```bash
 cd frontend
-npm start
+pnpm start
 ```
 
 The application will be available at:

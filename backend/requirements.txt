@@ -2,18 +2,20 @@
 Flask>=3.0.0
 Flask-CORS>=4.0.0
 
-# Speech-to-Text Options
+# Speech-to-Text Options (All Free & Offline via Hugging Face)
 
-# Whisper (offline option - requires Python 3.10-3.13)
-# IMPORTANT: Whisper requires Python 3.10-3.13. Will NOT work with Python 3.14+.
-# If you have Python 3.14+, use Google Cloud Speech-to-Text instead.
-# Uncomment these lines if you have Python 3.10-3.13:
-# openai-whisper
-# torch
-# torchaudio
+# Hugging Face Whisper for transcription (works with all Python versions)
+transformers>=4.35.0
+torch>=2.0.0
+torchaudio>=2.0.0
 
-# Google Cloud Speech-to-Text (online option - works with all Python versions)
-google-cloud-speech>=2.19.0
+# PyAnnote for Voice Activity Detection and Speaker Diarization
+# Uses pyannote/speaker-diarization-3.1 from Hugging Face
+pyannote.audio>=3.1.0
+
+# OpenAI Whisper (alternative - requires Python 3.10-3.13)
+# Only use if Hugging Face Whisper doesn't work for you
+# openai-whisper  # Uncomment if needed (Python 3.10-3.13 only)
 
 # Google Cloud Speech-to-Text (online option - works with all Python versions)
 google-cloud-speech>=2.19.0
@@ -29,12 +31,20 @@ python-docx>=1.1.0
 # Fuzzy matching
 rapidfuzz>=3.5.2
 
-# HTTP requests for online fallback
+# HTTP requests for online fallback and web scraping
 requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
 
 # Configuration
 python-dotenv>=1.0.0
 
 # Additional utilities
 Werkzeug>=3.0.1
+
+# Noise reduction (for audio processing)
+noisereduce>=3.0.0
+# librosa>=0.10.0  # Optional - requires Python 3.10-3.13 (not compatible with Python 3.14+)
+# Service works fine with pydub fallback if librosa is not available
+soundfile>=0.12.0  # For saving audio files (already included with pyannote.audio)
 

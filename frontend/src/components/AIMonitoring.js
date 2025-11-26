@@ -11,8 +11,27 @@ function AIMonitoring() {
   const [status, setStatus] = useState('Idle');
   const [audioLevel, setAudioLevel] = useState(0);
   const [matchDetails, setMatchDetails] = useState(null);
+  const [systemInfo, setSystemInfo] = useState({
+    sttEngine: 'Unknown',
+    updateRate: '~2 updates/sec',
+    sampleRate: '16 kHz',
+    matchingAlgorithm: 'RapidFuzz'
+  });
 
   useEffect(() => {
+    // Fetch system info on mount
+    apiService.health()
+      .then(response => {
+        if (response.data) {
+          setSystemInfo(prev => ({
+            ...prev,
+            sttEngine: response.data.stt_engine || 'Unknown',
+            songsLoaded: response.data.songs_loaded || 0
+          }));
+        }
+      })
+      .catch(() => {});
+
     // Poll for current song and status updates
     const interval = setInterval(() => {
       apiService.getCurrentSong()
@@ -234,19 +253,23 @@ function AIMonitoring() {
             <div className="system-details">
               <div className="system-item">
                 <span className="label">STT Engine:</span>
-                <span className="value">Whisper</span>
+                <span className="value">{systemInfo.sttEngine}</span>
               </div>
               <div className="system-item">
                 <span className="label">Matching Algorithm:</span>
-                <span className="value">RapidFuzz</span>
+                <span className="value">{systemInfo.matchingAlgorithm}</span>
+              </div>
+              <div className="system-item">
+                <span className="label">Songs Loaded:</span>
+                <span className="value">{systemInfo.songsLoaded || 0}</span>
               </div>
               <div className="system-item">
                 <span className="label">Update Rate:</span>
-                <span className="value">~2 updates/sec</span>
+                <span className="value">{systemInfo.updateRate}</span>
               </div>
               <div className="system-item">
                 <span className="label">Audio Sample Rate:</span>
-                <span className="value">16 kHz</span>
+                <span className="value">{systemInfo.sampleRate}</span>
               </div>
             </div>
           </div>
