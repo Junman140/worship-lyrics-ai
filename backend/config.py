@@ -17,7 +17,7 @@ CONFIDENCE_THRESHOLD = int(os.getenv('CONFIDENCE_THRESHOLD', '75'))
 
 # Hugging Face Configuration (free, offline)
 # Token for accessing pyannote models and private Hugging Face models
-HUGGINGFACE_TOKEN = os.getenv('HUGGINGFACE_TOKEN', '')
+HUGGINGFACE_TOKEN = os.getenv('HUGGINGFACE_TOKEN', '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')
 
 # PyAnnote Configuration (Voice Activity Detection)
 ENABLE_VAD = os.getenv('ENABLE_VAD', 'true').lower() == 'true'  # Use pyannote for voice activity detection
